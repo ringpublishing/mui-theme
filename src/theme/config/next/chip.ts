@@ -280,28 +280,28 @@ export function chipVariants(): ChipVariants {
     return [
         {
             props: { variant: 'outlined' as const, color: 'default' as const },
-            style: ({ theme }: { theme: Theme; }): CSSObject => outlinedDefault(theme)
+            style: ({ theme }: { theme: Theme }): CSSObject => outlinedDefault(theme)
         },
         {
             props: { variant: 'filled' as const, color: 'default' as const },
-            style: ({ theme }: { theme: Theme; }): CSSObject => filledDefault(theme)
+            style: ({ theme }: { theme: Theme }): CSSObject => filledDefault(theme)
         },
-        ...SEMANTIC_COLORS.map((color) => ({
+        ...SEMANTIC_COLORS.map(color => ({
             props: { variant: 'filled' as const, color },
-            style: ({ theme }: { theme: Theme; }): CSSObject => filledSemantic(theme, color)
+            style: ({ theme }: { theme: Theme }): CSSObject => filledSemantic(theme, color)
         })),
         // A tag without a colour is the neutral one.
-        ...(['default', 'neutral'] as const).map((color) => ({
+        ...(['default', 'neutral'] as const).map(color => ({
             props: { variant: 'tag' as const, color },
-            style: ({ theme }: { theme: Theme; }): CSSObject => tagStyles(theme, tagNeutral(theme))
+            style: ({ theme }: { theme: Theme }): CSSObject => tagStyles(theme, tagNeutral(theme))
         })),
-        ...SEMANTIC_COLORS.map((color) => ({
+        ...SEMANTIC_COLORS.map(color => ({
             props: { variant: 'tag' as const, color },
-            style: ({ theme }: { theme: Theme; }): CSSObject => tagStyles(theme, tagSemantic(theme, color))
+            style: ({ theme }: { theme: Theme }): CSSObject => tagStyles(theme, tagSemantic(theme, color))
         })),
-        ...CHIP_TAG_COLORS.map((color) => ({
+        ...CHIP_TAG_COLORS.map(color => ({
             props: { variant: 'tag' as const, color },
-            style: ({ theme }: { theme: Theme; }): CSSObject => {
+            style: ({ theme }: { theme: Theme }): CSSObject => {
                 const tag = theme.palette.tag;
 
                 // `reference` exports no tag palette; the slot is typed optional for that.

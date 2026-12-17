@@ -47,7 +47,7 @@ export interface RingSideRailOwnerState {
 
 export type RingSideRailSlotStyle =
     | CSSObject
-    | ((props: { ownerState: RingSideRailOwnerState; theme: Theme; }) => CSSObject);
+    | ((props: { ownerState: RingSideRailOwnerState; theme: Theme }) => CSSObject);
 
 /** The look of every SideRail slot — the component's base styles, owned by the theme. */
 export type RingSideRailStyles = Partial<Record<RingSideRailClassKey, RingSideRailSlotStyle>>;

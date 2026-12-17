@@ -13,17 +13,15 @@ import {
 } from '../../src';
 import type { RingHandle } from '../../src/theme/handleContract';
 
-/* eslint-disable n/no-unsupported-features/node-builtins -- jsdom localStorage, as in ThemeConfig.lazyInspector */
-
 const INSPECTOR_FLAG = '__ring_ui_inspector__';
 
 const injectedCss = (): string => Array.from(document.head.querySelectorAll('style'))
-    .map((style) => style.textContent ?? '')
+    .map(style => style.textContent ?? '')
     .join('\n');
 
 afterEach(() => {
     window.localStorage.removeItem(INSPECTOR_FLAG);
-    delete (window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__;
+    delete (window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__;
 });
 
 const expectRingDefaults = (svg: Element | null): void => {
@@ -101,7 +99,7 @@ describe('ThemeConfig mounts RingIconDefaults', () => {
             await Promise.resolve();
         });
 
-        expect((window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__).toBeDefined();
+        expect((window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__).toBeDefined();
 
         expectRingDefaults(container.querySelector('[data-testid="icon"]'));
     });
@@ -134,7 +132,7 @@ describe('lucidePaletteRules', () => {
     });
 
     it('covers every palette name of RING_LUCIDE_PALETTE_COLORS', () => {
-        const names = Object.keys(lucidePaletteRules(theme)).map((selector) => /stroke="(\w+)"/.exec(selector)?.[1]);
+        const names = Object.keys(lucidePaletteRules(theme)).map(selector => /stroke="(\w+)"/.exec(selector)?.[1]);
 
         expect(names.sort()).toEqual(Object.keys(RING_LUCIDE_PALETTE_COLORS).sort());
     });

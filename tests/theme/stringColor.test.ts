@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTheme, getContrastRatio, type Theme } from '@mui/material';
-
 import { getTheme } from '../../src/theme/theme';
 import { getStringColor } from '../../src/theme/stringColor';
 import { CHIP_TAG_COLORS } from '../../src/theme/config/palette.tag.types';
@@ -75,8 +74,8 @@ describe('getStringColorTone', () => {
 
     it('picks from the avatar tones other than the neutral one, sorted by name, from a frozen list', () => {
         const avatarTones = Object.keys(getTheme('light').palette.components.avatar)
-            .filter((key) => key.endsWith('Fill') && key !== 'azureFill')
-            .map((key) => key.slice(0, -'Fill'.length));
+            .filter(key => key.endsWith('Fill') && key !== 'azureFill')
+            .map(key => key.slice(0, -'Fill'.length));
 
         expect([...stringColorTones]).toEqual([...stringColorTones].sort());
         expect([...stringColorTones, stringColorNeutralTone].sort()).toEqual(avatarTones.sort());
@@ -145,7 +144,7 @@ describe('getStringColor', () => {
     });
 
     it('has tag colours for the tones that are tag colours too', () => {
-        const withTag = tones.filter((tone) => tagTones.includes(tone)).sort();
+        const withTag = tones.filter(tone => tagTones.includes(tone)).sort();
 
         expect(withTag).toEqual(['blush', 'coral', 'lavender', 'lemon', 'peach', 'sage', 'sky', 'stone', 'teal']);
     });

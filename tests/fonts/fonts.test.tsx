@@ -14,7 +14,7 @@ const installFonts = (fonts: FakeFonts | undefined): void => {
     Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
 };
 
-const deferred = (): { promise: Promise<unknown>; resolve: () => void; } => {
+const deferred = (): { promise: Promise<unknown>; resolve: () => void } => {
     let resolve = (): void => undefined;
     const promise = new Promise((r: (value: unknown) => void) => {
         resolve = (): void => r([]);
@@ -72,7 +72,7 @@ describe('waitForThemeFonts', () => {
         load.resolve();
 
         await expect(result).resolves.toBeUndefined();
-        expect(fonts.load.mock.calls).toEqual([300, 400, 500, 600, 700].map((w) => [`${w} 1em "Inter"`, 'aą']));
+        expect(fonts.load.mock.calls).toEqual([300, 400, 500, 600, 700].map(w => [`${w} 1em "Inter"`, 'aą']));
     });
 
     it('quotes a family name that is not a valid identifier', async () => {
@@ -205,7 +205,7 @@ describe('ThemeConfig font gating', () => {
 });
 
 describe('ThemeConfig hydrating server-rendered HTML', () => {
-    const Content = ({ onClick }: { onClick: () => void; }): React.ReactElement => (
+    const Content = ({ onClick }: { onClick: () => void }): React.ReactElement => (
         <button type="button" onClick={onClick}>content</button>
     );
 

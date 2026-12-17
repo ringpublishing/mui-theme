@@ -64,7 +64,7 @@ export function aiGradientAxis(): readonly [number, number] {
 /** CSS `linear-gradient(...)` built from the three stops. */
 export function buildAiGradient(stops: GradientStops, opacity = 1): string {
     const paint = [stops.start, stops.mid, stops.end]
-        .map((colour) => (opacity === 1 ? colour : alpha(colour, opacity)));
+        .map(colour => (opacity === 1 ? colour : alpha(colour, opacity)));
 
     return `linear-gradient(${AI_ANGLE_DEG}deg, ${paint
         .map((colour, i) => `${colour} ${AI_STOP_POSITIONS[i]}`)

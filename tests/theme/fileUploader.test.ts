@@ -1,6 +1,5 @@
 import { alpha, createTheme, type CSSObject, type Theme } from '@mui/material/styles';
 import { describe, expect, it } from 'vitest';
-
 import { getTheme } from '../../src/theme/theme';
 import type { RingFileUploaderClassKey, RingFileUploaderOwnerState } from '../../src/theme/config/fileUploader';
 

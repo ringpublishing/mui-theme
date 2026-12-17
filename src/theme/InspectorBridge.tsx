@@ -20,16 +20,16 @@ import {
 // Narrow ambient DOM declarations for builds without `lib.dom`.
 declare const window: {
     __RING_UI__?: RingHandle;
-    __RING_UI_COMPONENTS__?: { version: string; releasedVersion: string; hasUnreleased: boolean; };
-    location: { origin: string; };
-    dispatchEvent(event: { type: string; detail?: unknown; }): boolean;
-    CustomEvent: new <T>(type: string, init?: { detail?: T; }) => { type: string; detail?: T; };
+    __RING_UI_COMPONENTS__?: { version: string; releasedVersion: string; hasUnreleased: boolean };
+    location: { origin: string };
+    dispatchEvent(event: { type: string; detail?: unknown }): boolean;
+    CustomEvent: new <T>(type: string, init?: { detail?: T }) => { type: string; detail?: T };
 } | undefined;
 declare const document: {
     documentElement: Element;
 } | undefined;
-declare function getComputedStyle(el: Element): { fontSize: string; };
-// eslint-disable-next-line @typescript-eslint/no-empty-interface -- ambient Element placeholder for DOM types without lib.dom
+declare function getComputedStyle(el: Element): { fontSize: string };
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- ambient Element placeholder for DOM types without lib.dom
 interface Element {}
 
 // Internal ThemeConfig wrapper that publishes `window.__RING_UI__` and applies inspector overrides.
@@ -223,7 +223,7 @@ export function InspectorBridge(props: InspectorBridgeProps): React.JSX.Element 
             getVariants: (): readonly RingHandleVariantInfo[] => {
                 const cur = snapshotRef.current.variant;
 
-                return (Object.keys(DEFAULT_VARIANT_LABELS) as ThemeVersion[]).map((name) => ({
+                return (Object.keys(DEFAULT_VARIANT_LABELS) as ThemeVersion[]).map(name => ({
                     name,
                     label: DEFAULT_VARIANT_LABELS[name],
                     isCurrent: name === cur
@@ -277,9 +277,9 @@ export function InspectorBridge(props: InspectorBridgeProps): React.JSX.Element 
     const themeForRender: Theme = useMemo(() => {
         const hasOverrides
             = overrideMode !== null
-            || overrideVersion !== null
-            || overrideTypographyMode !== null
-            || overrideThemeOverrides !== null;
+                || overrideVersion !== null
+                || overrideTypographyMode !== null
+                || overrideThemeOverrides !== null;
 
         if (!hasOverrides) {
             return baseTheme;

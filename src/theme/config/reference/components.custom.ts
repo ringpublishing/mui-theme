@@ -2,6 +2,7 @@
 // Kept separate from generated tokens because this is runtime component behavior.
 
 import type { Components, Theme } from '@mui/material';
+import { TOOLTIP_ENTER_DELAY, TOOLTIP_ENTER_TOUCH_DELAY } from '../tooltip';
 
 export interface ComponentsFactoryOptions {
     pxTo: (px: number) => string;
@@ -11,7 +12,7 @@ export interface ComponentsFactoryOptions {
 export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Components<Theme> {
     return {
         MuiCssBaseline: {
-            styleOverrides: (theme) => ({
+            styleOverrides: theme => ({
                 '.ring-text-editor .tiptap': {
                     'padding': theme.getSpacing(2),
 
@@ -92,7 +93,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiAutocomplete: {
             styleOverrides: {
-                root: ({ ownerState, theme }: { ownerState: { multiple?: boolean; }; theme: Theme; }) => ({
+                root: ({ ownerState, theme }: { ownerState: { multiple?: boolean }; theme: Theme }) => ({
                     ...(ownerState.multiple && {
                         '.MuiAutocomplete-endAdornment': {
                             height: `calc(100% - ${theme.getSpacing(1)})`,
@@ -107,8 +108,13 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             }
         },
         MuiTooltip: {
+            defaultProps: {
+                enterDelay: TOOLTIP_ENTER_DELAY,
+                enterNextDelay: TOOLTIP_ENTER_DELAY,
+                enterTouchDelay: TOOLTIP_ENTER_TOUCH_DELAY
+            },
             styleOverrides: {
-                tooltip: ({ theme }: { theme: Theme; }) => ({
+                tooltip: ({ theme }: { theme: Theme }) => ({
                     'fontSize': pxTo(12),
                     'fontStyle': 'normal',
                     'fontWeight': '400',
@@ -119,7 +125,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                         lineHeight: pxTo(16)
                     }
                 }),
-                arrow: ({ theme }: { theme: Theme; }) => ({
+                arrow: ({ theme }: { theme: Theme }) => ({
                     color: theme.palette.components.tooltip.fill
                 })
             }
@@ -138,7 +144,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiAccordion: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     'backgroundColor': 'transparent',
                     'minHeight': theme.getSpacing(4),
                     'margin': 0,
@@ -151,7 +157,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiAccordionSummary: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => {
+                root: ({ theme }: { theme: Theme }) => {
                     const variantPadding = {
                         '.MuiAccordion-root.MuiPaper-outlined &, .MuiAccordion-root.MuiPaper-elevation &': {
                             paddingLeft: theme.getSpacing(2),
@@ -170,7 +176,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                         }
                     };
                 },
-                content: ({ theme }: { theme: Theme; }) => ({
+                content: ({ theme }: { theme: Theme }) => ({
                     'margin': theme.getSpacing(1, 0),
                     '&.Mui-expanded': {
                         margin: theme.getSpacing(1, 0)
@@ -180,7 +186,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiAccordionDetails: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => {
+                root: ({ theme }: { theme: Theme }) => {
                     const variantPadding = {
                         '.MuiAccordion-root.MuiPaper-outlined &, .MuiAccordion-root.MuiPaper-elevation &': {
                             paddingLeft: theme.getSpacing(2),
@@ -335,14 +341,14 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiAppBar: {
             styleOverrides: {
-                colorPrimary: ({ theme }: { theme: Theme; }) => ({
+                colorPrimary: ({ theme }: { theme: Theme }) => ({
                     backgroundColor: theme.palette.background.default
                 })
             }
         },
         MuiToggleButton: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     width: theme.getSpacing(6),
                     height: theme.getSpacing(6),
                     borderRadius: theme.shape.borderRadius,

@@ -2,7 +2,16 @@
 // pipeline exports them for `next` only, which is why the palette slot stays optional.
 
 export const CHIP_TAG_COLORS = [
-    'stone', 'sky', 'azure', 'lavender', 'blush', 'coral', 'peach', 'lemon', 'sage', 'teal'
+    'stone',
+    'sky',
+    'azure',
+    'lavender',
+    'blush',
+    'coral',
+    'peach',
+    'lemon',
+    'sage',
+    'teal'
 ] as const;
 
 export type ChipTagColor = (typeof CHIP_TAG_COLORS)[number];

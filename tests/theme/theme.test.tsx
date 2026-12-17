@@ -57,7 +57,8 @@ describe('getTheme', () => {
                 defaultProps: {
                     hideFooter: true
                 },
-                styleOverrides: {} } },
+                styleOverrides: {}
+            } },
             externalLocales: [zhCN, xDataGridPl]
         });
         expect(themeObject.locale).toBe('enUS');
@@ -69,10 +70,12 @@ describe('getTheme', () => {
 
 describe('ThemeConfig', () => {
     it('Minimum working example should work', () => {
-        const { container } = render(<ThemeConfig mode={'light'} language={'enUS'}>
-            <div>test</div>
-            <ThemeConsumer />
-        </ThemeConfig>);
+        const { container } = render(
+<ThemeConfig mode="light" language="enUS">
+    <div>test</div>
+    <ThemeConsumer />
+</ThemeConfig>
+        );
 
         expect(container.textContent).toContain('test');
         const consumer = container.querySelector<HTMLElement>('[data-testid="theme-consumer"]');
@@ -86,7 +89,7 @@ describe('ThemeConfig', () => {
                     hideFooter: true
                 },
                 styleOverrides: {
-                    root: ({ theme }: {theme: Theme;}): CSS.Properties => {
+                    root: ({ theme }: { theme: Theme }): CSS.Properties => {
                         return {
                             '& .MuiDataGrid-columnHeaderTitle': {
                                 color: theme.palette.text.secondary
@@ -116,16 +119,16 @@ describe('ThemeConfig', () => {
         };
         const { container, queryByText } = render(
             <ThemeConfig
-                mode={'light'}
-                language={'enUS'}
-                version={'next'}
+                mode="light"
+                language="enUS"
+                version="next"
                 // `next` defines `MuiDataGrid` itself, so an application entry merges with it only here;
                 // `externalComponentsTheme` would be replaced by it.
                 themeOverrides={{ components: MuiDataGridPart }}
                 externalLocales={[xDataGridPl, zhCN]}
             >
 
-                <div style={{ height: '400px' }} >
+                <div style={{ height: '400px' }}>
                     <DataGrid
                         rows={[]}
                         columns={[{
@@ -143,7 +146,8 @@ describe('ThemeConfig', () => {
                         onPageChange={vi.fn()}
                     />
                 </div>
-            </ThemeConfig>);
+            </ThemeConfig>
+        );
 
         const noRowsPl = xDataGridPl.components.MuiDataGrid.defaultProps.localeText.noRowsLabel;
         const rowsPerPageZh = zhCN.components?.MuiTablePagination?.defaultProps?.labelRowsPerPage;
@@ -243,6 +247,17 @@ describe('themeOverrides', () => {
         const consumer = container.querySelector<HTMLElement>('[data-testid="theme-consumer"]');
         expect(consumer?.dataset.primaryMain).toBe('#ff0000');
     });
+
+    it.each(['MuiPickersLayout', 'MuiMultiSectionDigitalClockSection'] as const)(
+        'keeps an externalComponentsTheme entry for %s, which the theme defines as well',
+        (name) => {
+            const entry = { styleOverrides: { root: { maxHeight: 200 } } };
+            const theme = getTheme('light', { externalComponentsTheme: { [name]: entry } });
+
+            expect(getTheme('light').components?.[name]).toBeDefined();
+            expect(theme.components?.[name]).toEqual(entry);
+        }
+    );
 
     it('should preserve backward compatibility with externalComponentsTheme', () => {
         const theme = getTheme('light', {
@@ -645,8 +660,8 @@ describe('theme version switch', () => {
         // Autocomplete chips still grow the field.
         for (const component of ['MuiOutlinedInput', 'MuiFilledInput', 'MuiInput'] as const) {
             const variantRoot = theme.components?.[component]?.styleOverrides?.root as (
-                props: { theme: Theme; ownerState: { size?: string; formControl?: unknown; }; }
-            ) => Record<string, unknown> & { minHeight?: string; height?: string; };
+                props: { theme: Theme; ownerState: { size?: string; formControl?: unknown } }
+            ) => Record<string, unknown> & { minHeight?: string; height?: string };
             expect(typeof variantRoot).toBe('function');
             expect(variantRoot({ theme, ownerState: { size: 'medium', formControl: true } }).minHeight).toBe('40px');
             expect(variantRoot({ theme, ownerState: { size: 'small', formControl: true } }).minHeight).toBe('32px');
@@ -656,11 +671,11 @@ describe('theme version switch', () => {
         // A standard input is a field only inside a form control; a bare `Input` / `Select` keeps its
         // own content height and MUI's own input box.
         const standardRoot = theme.components?.MuiInput?.styleOverrides?.root as (
-            props: { theme: Theme; ownerState: { size?: string; formControl?: unknown; }; }
-        ) => { minHeight?: string; };
+            props: { theme: Theme; ownerState: { size?: string; formControl?: unknown } }
+        ) => { minHeight?: string };
         const standardInput = theme.components?.MuiInput?.styleOverrides?.input as (
-            props: { theme: Theme; ownerState: { formControl?: unknown; }; }
-        ) => { height?: string; } | undefined;
+            props: { theme: Theme; ownerState: { formControl?: unknown } }
+        ) => { height?: string } | undefined;
         expect(standardRoot({ theme, ownerState: { size: 'small' } }).minHeight).toBeUndefined();
         expect(standardInput({ theme, ownerState: {} })?.height).toBeUndefined();
         expect(standardInput({ theme, ownerState: { formControl: true } })?.height).toBe('1.5rem');
@@ -673,8 +688,8 @@ describe('theme version switch', () => {
             '& .MuiAutocomplete-endAdornment .MuiIconButton-root'
         ].join(', ');
         const inputBaseRoot = theme.components?.MuiInputBase?.styleOverrides?.root as (
-            props: { theme: Theme; ownerState: { size?: string; }; }
-        ) => Record<string, { width: number; height: number; padding: number; '& .MuiSvgIcon-fontSizeMedium': { fontSize: string; }; }>;
+            props: { theme: Theme; ownerState: { size?: string } }
+        ) => Record<string, { 'width': number; 'height': number; 'padding': number; '& .MuiSvgIcon-fontSizeMedium': { fontSize: string } }>;
         expect(inputBaseRoot({ theme, ownerState: { size: 'medium' } })[FIELD_BUTTON]).toEqual({
             'width': 28,
             'height': 28,
@@ -683,13 +698,13 @@ describe('theme version switch', () => {
         });
         expect(inputBaseRoot({ theme, ownerState: { size: 'small' } })[FIELD_BUTTON].width).toBe(24);
         const pickerBase = theme.components?.MuiPickersInputBase?.styleOverrides?.root as (
-            props: { theme: Theme; }
-        ) => Record<string, Record<string, { width: number; }>>;
+            props: { theme: Theme }
+        ) => Record<string, Record<string, { width: number }>>;
         expect(pickerBase({ theme })[FIELD_BUTTON].width).toBe(28);
         expect(pickerBase({ theme })['&.MuiPickersInputBase-inputSizeSmall'][FIELD_BUTTON].width).toBe(24);
 
         const root = theme.components?.MuiOutlinedInput?.styleOverrides?.root as (
-            props: { theme: Theme; ownerState: { size?: string; }; }
+            props: { theme: Theme; ownerState: { size?: string } }
         ) => Record<string, unknown>;
         const rootMedium = root({ theme, ownerState: { size: 'medium' } });
 
@@ -698,12 +713,12 @@ describe('theme version switch', () => {
         // Autocomplete replaces its own padding with an inset that lands a 24px row on the
         // floor (8 + 24 + 8, 4 + 24 + 4); wrapped chip rows are spaced by `rowGap`.
         const autocompleteRoot = theme.components?.MuiAutocomplete?.styleOverrides?.root as (
-            props: { theme: Theme; ownerState: { multiple?: boolean; }; }
+            props: { theme: Theme; ownerState: { multiple?: boolean } }
         ) => Record<string, Record<string, unknown>>;
 
         // One rule per size covers every field variant, including MUI's `hiddenLabel` selectors.
         const findRule = (styles: Record<string, Record<string, unknown>>, selector: string): Record<string, unknown> => {
-            const key = Object.keys(styles).find((candidate) => candidate.split(', ').includes(selector));
+            const key = Object.keys(styles).find(candidate => candidate.split(', ').includes(selector));
             expect(key).toBeDefined();
 
             return styles[key as string];
@@ -746,8 +761,8 @@ describe('theme version switch', () => {
         }
 
         const input = theme.components?.MuiOutlinedInput?.styleOverrides?.input as (
-            props: { theme: Theme; }
-        ) => { paddingTop: number; paddingBottom: number; };
+            props: { theme: Theme }
+        ) => { paddingTop: number; paddingBottom: number };
         expect(input({ theme }).paddingTop).toBe(0);
         expect(input({ theme }).paddingBottom).toBe(0);
 
@@ -759,8 +774,8 @@ describe('theme version switch', () => {
 
         for (const component of ['MuiPickersOutlinedInput', 'MuiPickersFilledInput', 'MuiPickersInput'] as const) {
             const pickerRoot = theme.components?.[component]?.styleOverrides?.root as (
-                props: { theme: Theme; }
-            ) => { 'minHeight': string; '&.MuiPickersInputBase-inputSizeSmall': { minHeight: string; }; };
+                props: { theme: Theme }
+            ) => { 'minHeight': string; '&.MuiPickersInputBase-inputSizeSmall': { minHeight: string } };
             expect(typeof pickerRoot).toBe('function');
             expect(pickerRoot({ theme }).minHeight).toBe('40px');
             expect(pickerRoot({ theme })['&.MuiPickersInputBase-inputSizeSmall'].minHeight).toBe('32px');
@@ -775,17 +790,17 @@ describe('theme version switch', () => {
         ] as const) {
             const theme = getTheme('light', { version: 'next', typographyMode });
             const root = theme.components?.MuiOutlinedInput?.styleOverrides?.root as (
-                props: { theme: Theme; ownerState: { size?: string; }; }
-            ) => { fontSize: string; lineHeight: string; };
+                props: { theme: Theme; ownerState: { size?: string } }
+            ) => { fontSize: string; lineHeight: string };
             const input = theme.components?.MuiOutlinedInput?.styleOverrides?.input as (
-                props: { theme: Theme; }
-            ) => { height: string; };
+                props: { theme: Theme }
+            ) => { height: string };
             const pickerRoot = theme.components?.MuiPickersOutlinedInput?.styleOverrides?.root as (
-                props: { theme: Theme; }
-            ) => { fontSize: string; lineHeight: string; };
+                props: { theme: Theme }
+            ) => { fontSize: string; lineHeight: string };
             const sections = theme.components?.MuiPickersInputBase?.styleOverrides?.sectionsContainer as (
-                props: { ownerState?: object; }
-            ) => { lineHeight: string; };
+                props: { ownerState?: object }
+            ) => { lineHeight: string };
 
             expect(root({ theme, ownerState: {} })).toMatchObject({ fontSize, lineHeight });
             expect(input({ theme }).height).toBe(lineHeight);
@@ -906,11 +921,11 @@ describe('next field adornments and lists', () => {
         const { rules } = rulesFor(container.querySelector('.MuiInputBase-input') as HTMLElement);
 
         return rules
-            .filter((r) => r.selector.includes('label[data-shrink=false]') && !r.selector.includes(':focus'))
-            .flatMap((r) => r.body.split(';'))
-            .map((d) => d.trim())
-            .filter((d) => d.startsWith('opacity:'))
-            .map((d) => d.slice('opacity:'.length).trim());
+            .filter(r => r.selector.includes('label[data-shrink=false]') && !r.selector.includes(':focus'))
+            .flatMap(r => r.body.split(';'))
+            .map(d => d.trim())
+            .filter(d => d.startsWith('opacity:'))
+            .map(d => d.slice('opacity:'.length).trim());
     };
 
     it.each(['outlined', 'filled'] as const)('shows the placeholder beside the %s label before the field is focused', (variant) => {

@@ -46,10 +46,10 @@ export interface PaletteComponentsMap {
     };
 
     alert: {
-        error: { color: string; background: string; };
-        warning: { color: string; background: string; };
-        info: { color: string; background: string; };
-        success: { color: string; background: string; };
+        error: { color: string; background: string };
+        warning: { color: string; background: string };
+        info: { color: string; background: string };
+        success: { color: string; background: string };
     };
 
     // Variant drift fields

@@ -1,0 +1,7 @@
+{
+  "src/theme/InspectorBridge.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  }
+}

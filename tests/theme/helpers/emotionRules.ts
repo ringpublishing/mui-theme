@@ -59,18 +59,18 @@ export const parseRules = (css: string, media: string | null = null): Rule[] => 
 // Rules targeting the element's own emotion class, in emitted order. Fails rather than
 // widening to the whole document when the element carries no emotion class: an unstyled
 // element is the bug under test, not a reason to search somewhere else.
-export const rulesFor = (el: Element): { own: string; rules: Rule[]; } => {
-    const own = Array.from(el.classList).filter((c) => c.startsWith('css-'));
+export const rulesFor = (el: Element): { own: string; rules: Rule[] } => {
+    const own = Array.from(el.classList).filter(c => c.startsWith('css-'));
 
     expect(own, 'element carries no emotion class').not.toHaveLength(0);
 
     const css = Array.from(document.querySelectorAll('style'))
-        .map((s) => s.textContent ?? '')
+        .map(s => s.textContent ?? '')
         .join('\n');
 
     return {
         own: own[0],
-        rules: parseRules(css).filter((r) => own.some((c) => r.selector.includes(`.${c}`)))
+        rules: parseRules(css).filter(r => own.some(c => r.selector.includes(`.${c}`)))
     };
 };
 
@@ -80,9 +80,9 @@ export const rulesFor = (el: Element): { own: string; rules: Rule[]; } => {
 export const targets = (selector: string, own: string, state: string): boolean =>
     selector
         .split(',')
-        .map((part) => part.trim())
-        .filter((part) => part.includes(`.${own}`))
-        .some((part) => part.slice(part.indexOf(`.${own}`) + own.length + 1) === state);
+        .map(part => part.trim())
+        .filter(part => part.includes(`.${own}`))
+        .some(part => part.slice(part.indexOf(`.${own}`) + own.length + 1) === state);
 
 // Value of `prop` for one state of the element. Last declaration wins, matching the cascade.
 export const styleFor = (
@@ -94,11 +94,11 @@ export const styleFor = (
     const { own, rules } = rulesFor(el);
 
     return rules
-        .filter((r) => r.media === media && targets(r.selector, own, state))
-        .flatMap((r) => r.body.split(';'))
-        .map((d) => d.trim())
-        .filter((d) => d.startsWith(`${prop}:`))
-        .map((d) => d.slice(prop.length + 1).trim())
+        .filter(r => r.media === media && targets(r.selector, own, state))
+        .flatMap(r => r.body.split(';'))
+        .map(d => d.trim())
+        .filter(d => d.startsWith(`${prop}:`))
+        .map(d => d.slice(prop.length + 1).trim())
         .at(-1);
 };
 
@@ -109,5 +109,5 @@ export const styleFor = (
 export const orderOf = (el: Element, state: string): number => {
     const { own, rules } = rulesFor(el);
 
-    return rules.findLastIndex((r) => r.media === null && targets(r.selector, own, state));
+    return rules.findLastIndex(r => r.media === null && targets(r.selector, own, state));
 };

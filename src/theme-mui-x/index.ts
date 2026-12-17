@@ -6,12 +6,10 @@
 import '../theme/themeAugmentation';
 import '@mui/x-data-grid/themeAugmentation';
 import '@mui/x-date-pickers/themeAugmentation';
-
 import type { Theme } from '@mui/material';
 import { enUS as coreEn, plPL as corePl } from '@mui/material/locale';
 import { enUS as xDataGridEn, plPL as xDataGridPl } from '@mui/x-data-grid-pro/locales';
 import { enUS as xDatePickersEn, plPL as xDatePickersPl } from '@mui/x-date-pickers/locales';
-
 import { CommonLanguages } from '../helpers/commonTypes';
 
 // Returns locales in createTheme order: core first, then MUI X bundles.
@@ -45,7 +43,7 @@ export const ringDataGridOverrides = {
             hideFooter: true
         },
         styleOverrides: {
-            root: ({ theme }: { theme: Theme; }) => ({
+            root: ({ theme }: { theme: Theme }) => ({
                 '& .MuiDataGrid-columnHeaderTitle': {
                     color: theme.palette.text.secondary
                 },

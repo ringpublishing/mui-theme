@@ -1,6 +1,5 @@
 import { createTheme, type CSSObject, type Theme } from '@mui/material/styles';
 import { describe, expect, it } from 'vitest';
-
 import { getTheme } from '../../src/theme/theme';
 import type { RingNavigationMenuClassKey, RingNavigationMenuOwnerState } from '../../src/theme/config/navigationMenu';
 

@@ -1,6 +1,20 @@
 # CHANGELOG
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [5.2.0] - 2026-12-03
+
+### Added
+- `theme.ringComponents.RingComments` — the look of `Comments2`; override it in `components.RingComments.styleOverrides` (types `RingComments*`).
+
+### Changed
+- Linted with ESLint 10 and `@ringieraxelspringer/eslint-config` 26; the theme behaves as before.
+- `Tooltip` opens 500 ms after the pointer rests on its anchor or the anchor takes the focus, also right after another tooltip closed (`MuiTooltip` `defaultProps.enterDelay` and `enterNextDelay`), instead of MUI's 100 ms and 0 ms. On touch it still opens after 800 ms (`enterTouchDelay` is 300 ms instead of 700 ms). A Material UI `Tooltip` with an `enterDelay` of its own needs `enterNextDelay` too, or it waits 500 ms after another one; the `Tooltip` of `@ringpublishing/mui-components` does not.
+
+### Fixed
+- `TimePicker` and `DateTimePicker` — the time columns of the popup fill its width and the line above the buttons spans it, also with a 24-hour clock; a column that scrolls keeps its scrollbar in a gutter of its own instead of narrowing the hours and minutes.
+- `DatePicker`, `TimePicker` and `DateTimePicker` — a disabled field takes the disabled colours of a disabled `Autocomplete` or `TextField` instead of being dimmed twice.
+- `DataGrid` — scrolled cells do not show beside a column pinned to the right or under the scrollbars.
+
 ## [5.1.1] - 2026-11-26
 
 ### Fixed

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
 import { getTheme } from '../../src/theme/theme';
 import { featuredIcon } from '../../src/theme/config/featuredIcon';
 

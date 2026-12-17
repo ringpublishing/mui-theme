@@ -52,7 +52,7 @@ export interface RingFileUploaderOwnerState {
 
 export type RingFileUploaderSlotStyle =
     | CSSObject
-    | ((props: { ownerState: RingFileUploaderOwnerState; theme: Theme; }) => CSSObject);
+    | ((props: { ownerState: RingFileUploaderOwnerState; theme: Theme }) => CSSObject);
 
 /** The look of every FileUploader slot — the component's base styles, owned by the theme. */
 export type RingFileUploaderStyles = Partial<Record<RingFileUploaderClassKey, RingFileUploaderSlotStyle>>;
@@ -146,7 +146,7 @@ function dropzoneState(colors: ReturnType<typeof dropAreaColors>, ownerState: Ri
     return { '&:hover': { borderColor: colors.hoverBorder } };
 }
 
-export function buildFileUploaderStyles({ pxTo }: { pxTo: (px: number) => string; }): RingFileUploaderStyles {
+export function buildFileUploaderStyles({ pxTo }: { pxTo: (px: number) => string }): RingFileUploaderStyles {
     return {
         root: ({ theme }) => ({
             display: 'flex',

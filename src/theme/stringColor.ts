@@ -1,5 +1,4 @@
 import { getContrastRatio, type Theme } from '@mui/material';
-
 import type { PaletteComponentsMap } from './config/palette.components.types';
 import { getStringColorTone, type StringColorTone } from './config/next/stringColor.generated';
 
@@ -15,7 +14,7 @@ function contrastOf(fill: string, text: string): number | undefined {
     }
 }
 
-function textOnFill(fill: string, preferred: string | undefined, common: { white: string; black: string; }): string {
+function textOnFill(fill: string, preferred: string | undefined, common: { white: string; black: string }): string {
     const preferredContrast = preferred === undefined ? undefined : contrastOf(fill, preferred);
 
     if (preferred !== undefined && (preferredContrast === undefined || preferredContrast >= MIN_TEXT_CONTRAST)) {

@@ -147,7 +147,7 @@ describe('ScopedThemeOverrides', () => {
         };
         const seen: Array<ReturnType<typeof useTheme>> = [];
 
-        const Tree = ({ flag }: { flag: number; }): React.ReactElement => (
+        const Tree = ({ flag }: { flag: number }): React.ReactElement => (
             <ThemeConfig mode="light">
                 <ScopedThemeOverrides components={components}>
                     <ThemeProbe
@@ -190,8 +190,7 @@ describe('ScopedThemeOverrides', () => {
                 >
                     <span data-testid="standalone">standalone</span>
                 </ScopedThemeOverrides>
-            )
-        ).not.toThrow();
+            )).not.toThrow();
 
         consoleError.mockRestore();
     });

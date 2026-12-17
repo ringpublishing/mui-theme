@@ -24,7 +24,7 @@ export interface RingNavigationMenuOwnerState {
 
 export type RingNavigationMenuSlotStyle =
     | CSSObject
-    | ((props: { ownerState: RingNavigationMenuOwnerState; theme: Theme; }) => CSSObject);
+    | ((props: { ownerState: RingNavigationMenuOwnerState; theme: Theme }) => CSSObject);
 
 /** The look of every NavigationMenu slot — the component's base styles, owned by the theme. */
 export type RingNavigationMenuStyles = Partial<Record<RingNavigationMenuClassKey, RingNavigationMenuSlotStyle>>;

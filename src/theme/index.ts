@@ -62,6 +62,12 @@ export type {
     RingSideRailSlotStyle,
     RingSideRailStyles
 } from './config/next/sideRail';
+export type {
+    RingCommentsClassKey,
+    RingCommentsOwnerState,
+    RingCommentsSlotStyle,
+    RingCommentsStyles
+} from './config/next/comments2';
 
 // Helper enum re-export.
 export { CommonLanguages } from '../helpers/commonTypes';

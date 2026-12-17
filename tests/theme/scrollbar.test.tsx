@@ -56,20 +56,47 @@ describe('next — global scrollbar styling', () => {
         expect(baselineRule(withoutToken, '*')).toEqual({ scrollbarWidth: 'thin' });
     });
 
+    // What it looks like is checked in a browser; this pins the rule and the width it is limited to.
+    it('puts the grid background under the scrollbars of a Data Grid, as wide as the room kept for them', () => {
+        const theme = getTheme('light', { version: 'next' });
+        const color = 'var(--DataGrid-t-color-background-base)';
+        const rule = (area: string): object => ({
+            background: `linear-gradient(${color}, ${color}) right bottom / ${area} no-repeat border-box`
+        });
+
+        expect(baselineRule(theme, '.MuiDataGrid-scrollbar--vertical'))
+            .toEqual(rule('var(--DataGrid-scrollbarSize) 100%'));
+        expect(baselineRule(theme, '.MuiDataGrid-scrollbar--horizontal'))
+            .toEqual(rule('100% var(--DataGrid-scrollbarSize)'));
+        expect(baselineRule(theme, '.MuiDataGrid-scrollbar--vertical + [aria-hidden="true"]'))
+            .toEqual(rule('var(--DataGrid-scrollbarSize) var(--DataGrid-scrollbarSize)'));
+    });
+
+    it('leaves the scrollbars of a Data Grid on the browser track when the palette has no thumb token', () => {
+        const theme = getTheme('light', { version: 'next' });
+        const withoutToken = { ...theme, palette: { ...theme.palette, _native: undefined } } as unknown as Theme;
+
+        expect(baselineRule(withoutToken, '.MuiDataGrid-scrollbar--vertical')).toBeUndefined();
+        expect(baselineRule(withoutToken, '.MuiDataGrid-scrollbar--horizontal')).toBeUndefined();
+    });
+
     it('leaves the reference look alone', () => {
         const reference = getTheme('light', { version: 'reference' });
 
         expect(baselineRule(reference, '*')).toBeUndefined();
         expect(baselineRule(reference, ':where(html)')).toBeUndefined();
+        expect(baselineRule(reference, '.MuiDataGrid-scrollbar--vertical')).toBeUndefined();
     });
 
     it('reaches the page through the CssBaseline rendered by ThemeConfig', () => {
-        render(<ThemeConfig mode={'light'} version={'next'}>
-            <div>scrollable</div>
-        </ThemeConfig>);
+        render(
+<ThemeConfig mode="light" version="next">
+    <div>scrollable</div>
+</ThemeConfig>
+        );
 
         const css = Array.from(document.head.querySelectorAll('style'))
-            .map((tag) => tag.textContent ?? '')
+            .map(tag => tag.textContent ?? '')
             .join('\n');
 
         expect(css).toMatch(/:where\(html\)\{scrollbar-color:rgba\(15, 23, 42, 0\.5\) transparent;?\}/);

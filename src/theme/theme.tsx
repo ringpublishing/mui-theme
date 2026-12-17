@@ -31,7 +31,7 @@ const INSPECTOR_ACTIVATION_FLAG = '__ring_ui_inspector__';
 
 // Narrow ambient declaration for localStorage access without `lib.dom`.
 declare const window: {
-    localStorage: { getItem(key: string): string | null; };
+    localStorage: { getItem(key: string): string | null };
 } | undefined;
 
 // Strict spacing factors from `next`, plus `0` shorthand for CSS spacing.
@@ -55,7 +55,6 @@ type Breakpoints = typeof reference.breakpoints;
 import React from 'react';
 import { CommonLanguages } from '../helpers/commonTypes';
 import { plPL as corePL, enUS as coreUS } from '@mui/material/locale';
-
 import { actionOpacities } from './config/actionOpacities';
 import { featuredIcon } from './config/featuredIcon';
 import { buildFileUploaderStyles } from './config/fileUploader';
@@ -69,7 +68,7 @@ export interface ThemeOverrides {
     typography?: Partial<TypographyVariantsOptions>;
     spacing?: number | ((factor: number) => string | number) | number[];
     breakpoints?: Partial<Breakpoints>;
-    shape?: { borderRadius: number; };
+    shape?: { borderRadius: number };
     /**
      * Component overrides use last-wins semantics — function-valued styleOverrides
      * replace library defaults entirely, they are not composed.
@@ -96,6 +95,16 @@ export interface GetThemeOptions {
      * @internal Set by `@ringpublishing/mui-components`; not supported in applications.
      */
     version?: ThemeVersion;
+}
+
+// Every other component the theme defines replaces the application's entry. Adding a component to the theme must not
+// take an entry away from an application outside a major version, so for these two the application's entry wins.
+const KEPT_EXTERNAL_COMPONENTS = ['MuiPickersLayout', 'MuiMultiSectionDigitalClockSection'];
+
+function keptExternalComponents(externalComponentsTheme: object): object {
+    return Object.fromEntries(
+        Object.entries(externalComponentsTheme).filter(([name]) => KEPT_EXTERNAL_COMPONENTS.includes(name))
+    );
 }
 
 /**
@@ -214,15 +223,16 @@ export function getTheme(
             ...('shadows' in cfg ? { shadows: [...cfg.shadows] as Theme['shadows'] } : {}),
             typography: isLegacyPx ? cfg.typographyPx : cfg.typographyRem,
             typographyMode,
-            gradientText: (gradient) => gradientTextFill(gradients[gradient].fill),
+            gradientText: gradient => gradientTextFill(gradients[gradient].fill),
             featuredIcon: { ...featuredIcon, sizes: { ...featuredIcon.sizes } },
             // Base styles of Ring's own components, read by their slots; `components.Ring*.styleOverrides` stays
-            // free for the application, which MUI layers on top instead of replacing these. The side rail is drawn
-            // in `next` only.
+            // free for the application, which MUI layers on top instead of replacing these. The side rail and the
+            // comments are drawn in `next` only.
             ringComponents: {
                 RingFileUploader: buildFileUploaderStyles({ pxTo }),
                 RingNavigationMenu: buildNavigationMenuStyles(),
-                ...('buildSideRailStyles' in cfg ? { RingSideRail: cfg.buildSideRailStyles() } : {})
+                ...('buildSideRailStyles' in cfg ? { RingSideRail: cfg.buildSideRailStyles() } : {}),
+                ...('buildComments2Styles' in cfg ? { RingComments: cfg.buildComments2Styles() } : {})
             },
             getSpacing: (...factors: SpacingFactor[]): string => {
                 // Resolve one strict spacing factor from the active config.
@@ -233,13 +243,13 @@ export function getTheme(
                     }
 
                     if ('spacingScale' in cfg) {
-                        const scale = (cfg as { spacingScale: Record<number, number>; }).spacingScale;
+                        const scale = (cfg as { spacingScale: Record<number, number> }).spacingScale;
 
                         return scale[factor as number];
                     }
 
-                    if (Array.isArray((cfg as { spacing?: unknown; }).spacing)) {
-                        const arr = (cfg as { spacing: readonly number[]; }).spacing;
+                    if (Array.isArray((cfg as { spacing?: unknown }).spacing)) {
+                        const arr = (cfg as { spacing: readonly number[] }).spacing;
                         const idx = Number(factor);
 
                         return Number.isInteger(idx) ? arr[idx] : undefined;
@@ -251,13 +261,13 @@ export function getTheme(
                 // Render current strict factors for warning messages.
                 const availableFactors = (): string => {
                     if ('spacingScale' in cfg) {
-                        return Object.keys((cfg as { spacingScale: Record<number, number>; }).spacingScale)
+                        return Object.keys((cfg as { spacingScale: Record<number, number> }).spacingScale)
                             .map(Number)
                             .sort((a, b) => a - b)
                             .join(', ');
                     }
 
-                    const arr = (cfg as { spacing: readonly number[]; }).spacing;
+                    const arr = (cfg as { spacing: readonly number[] }).spacing;
 
                     // Skip index 0.
                     return Array.from({ length: Math.max(0, arr.length - 1) }, (value, i) => i + 1).join(', ');
@@ -315,7 +325,7 @@ export function getTheme(
 
                 const availableFactors = (): string => {
                     if ('borderRadiusScale' in cfg) {
-                        return Object.keys((cfg as { borderRadiusScale: Record<number, number>; }).borderRadiusScale)
+                        return Object.keys((cfg as { borderRadiusScale: Record<number, number> }).borderRadiusScale)
                             .map(Number)
                             .sort((a, b) => a - b)
                             .join(', ');
@@ -332,7 +342,7 @@ export function getTheme(
                     }
 
                     if ('borderRadiusScale' in cfg) {
-                        const scale = (cfg as { borderRadiusScale: Record<number, number>; }).borderRadiusScale;
+                        const scale = (cfg as { borderRadiusScale: Record<number, number> }).borderRadiusScale;
 
                         return scale[factor as number];
                     }
@@ -364,7 +374,8 @@ export function getTheme(
             colors: { ...colors, ...externalColors } as typeof colors & Record<string, string>,
             components: {
                 ...externalComponentsTheme,
-                ...cfg.buildRingComponents({ pxTo })
+                ...cfg.buildRingComponents({ pxTo }),
+                ...keptExternalComponents(externalComponentsTheme)
             }
         },
         coreLocale,

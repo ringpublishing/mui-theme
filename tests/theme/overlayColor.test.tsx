@@ -139,7 +139,7 @@ describe('color="overlay"', () => {
                 </ThemeProvider>
             );
             const el = container.querySelector(selector) as HTMLElement;
-            const emitted = rulesFor(el).rules.map((r) => r.body).join('\n');
+            const emitted = rulesFor(el).rules.map(r => r.body).join('\n');
 
             for (const value of Object.values(OVERLAY)) {
                 expect(emitted).not.toContain(value);
@@ -156,7 +156,7 @@ describe('color="overlay"', () => {
     it.each([ICON_BUTTON, CHECKBOX])('leaves %s alone when the palette defines no overlay role', (name, selector) => {
         const theme = getTheme('light', { version: 'next' });
 
-        delete (theme.palette.components as { overlay?: unknown; }).overlay;
+        delete (theme.palette.components as { overlay?: unknown }).overlay;
         const { container } = render(
             <ThemeProvider theme={theme}>
                 {name === 'IconButton' ? <IconButton color="overlay">x</IconButton> : <Checkbox color="overlay" />}

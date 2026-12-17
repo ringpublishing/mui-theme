@@ -26,7 +26,7 @@ const [AXIS_X, AXIS_Y] = aiGradientAxis();
 const offsetAt = (fraction: number): string =>
     `${(TRAVEL_PERIOD_PX * AXIS_X * fraction).toFixed(1)}px ${(TRAVEL_PERIOD_PX * AXIS_Y * fraction).toFixed(1)}px`;
 
-const travellingGradient = ({ start, mid, end }: { start: string; mid: string; end: string; }): string =>
+const travellingGradient = ({ start, mid, end }: { start: string; mid: string; end: string }): string =>
     `repeating-linear-gradient(${AI_ANGLE_DEG}deg, ${start} 0px, ${mid} ${TRAVEL_LEG_PX}px, `
     + `${end} ${TRAVEL_LEG_PX * 2}px, ${start} ${TRAVEL_PERIOD_PX}px)`;
 

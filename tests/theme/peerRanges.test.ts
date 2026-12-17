@@ -10,14 +10,14 @@ const DATA_GRID_CYCLE = 'the picker slots hold Emotion styled icons, which refer
 
 // Floors the rest of the suite cannot defend: the tests install the newest release a range allows, so a range
 // lowered back to `^<major>.0.0` passes every other test and breaks only an application on an older release.
-const FLOORS: { name: PeerName; floor: string; reason: string; }[] = [
+const FLOORS: { name: PeerName; floor: string; reason: string }[] = [
     { name: 'lucide-react', floor: '1.42.0', reason: 'RingIconDefaults passes nonScalingStroke, added in lucide-react 1.42.0' },
     { name: '@mui/x-data-grid', floor: '8.2.0', reason: DATA_GRID_CYCLE },
     { name: '@mui/x-data-grid-pro', floor: '8.2.0', reason: DATA_GRID_CYCLE }
 ];
 
 const isAtLeast = (version: string, floor: string): boolean => {
-    const [a, b] = [version, floor].map((v) => v.split('.').map(Number));
+    const [a, b] = [version, floor].map(v => v.split('.').map(Number));
     const index = a.findIndex((part, i) => part !== b[i]);
 
     return index === -1 || a[index] > b[index];

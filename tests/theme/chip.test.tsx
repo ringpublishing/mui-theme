@@ -225,7 +225,7 @@ describe('Chip in next', () => {
     it('keeps the ai colour variant', () => {
         const variants = next.components?.MuiChip?.variants ?? [];
 
-        expect(variants.some((v) => typeof v.props === 'object' && v.props.color === 'ai')).toBe(true);
+        expect(variants.some(v => typeof v.props === 'object' && v.props.color === 'ai')).toBe(true);
     });
 
     it('leaves reference untouched', () => {

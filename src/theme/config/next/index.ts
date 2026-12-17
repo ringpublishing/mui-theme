@@ -13,3 +13,4 @@ export { actionOpacities } from './opacity.generated';
 export { buildRingComponents } from './components.custom';
 // Base styles of Ring components drawn only in `next`; `theme.tsx` registers them in `theme.ringComponents`.
 export { buildSideRailStyles } from './sideRail';
+export { buildComments2Styles } from './comments2';

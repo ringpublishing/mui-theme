@@ -186,8 +186,9 @@ than adding to it: `MuiButton.root`, `MuiIconButton.root`, `MuiToggleButton.root
 and `.expandIconWrapper`, `MuiAccordionDetails.root`, `MuiAutocomplete.root`, `MuiInputBase.root`, `MuiInput.root` and
 `.input`, `MuiFilledInput.root` and `.input`, `MuiOutlinedInput.root` and `.input`, `MuiFormHelperText.root`,
 `MuiPickersInputBase.root` and `.sectionsContainer`, `MuiPickersInput.root`, `MuiPickersFilledInput.root`,
-`MuiPickersOutlinedInput.root` and `MuiPickersCalendarHeader.switchViewButton`. To change one of them, pass a function
-that repeats the styles you keep, or style the element where you render it with `sx`.
+`MuiPickersOutlinedInput.root`, `MuiPickersCalendarHeader.switchViewButton` and
+`MuiMultiSectionDigitalClockSection.root`. To change one of them, pass a function that repeats the styles you keep, or
+style the element where you render it with `sx`.
 
 **Object-valued** overrides safely merge CSS properties:
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { alpha, decomposeColor, type Theme } from '@mui/material/styles';
-
 import { getTheme } from '../../src/theme/theme';
 import { actionOpacities as generated } from '../../src/theme/config/next/opacity.generated';
 import { actionOpacities as manual } from '../../src/theme/config/actionOpacities';
@@ -48,7 +47,7 @@ describe('palette.action opacities', () => {
 type Styles = Record<string, Record<string, Record<string, Record<string, string>>>>;
 
 const switchBase = (theme: Theme): Styles[string] => {
-    const root = theme.components?.MuiSwitch?.styleOverrides?.root as (props: { theme: Theme; }) => Styles;
+    const root = theme.components?.MuiSwitch?.styleOverrides?.root as (props: { theme: Theme }) => Styles;
 
     return root({ theme })['& .MuiSwitch-switchBase'];
 };

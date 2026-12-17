@@ -9,10 +9,10 @@
 import type {} from '@mui/x-date-pickers/themeAugmentation';
 // Same for `MuiDataGrid`: `@mui/x-data-grid` is an optional peer too.
 import type {} from '@mui/x-data-grid/themeAugmentation';
-
-import { alpha, type Components, type Theme } from '@mui/material';
+import { alpha, decomposeColor, hslToRgb, type Components, type Theme } from '@mui/material';
 import type { ElementType } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { TOOLTIP_ENTER_DELAY, TOOLTIP_ENTER_TOUCH_DELAY } from '../tooltip';
 import {
     aiGradientRing,
     aiInteractionStates,
@@ -20,7 +20,6 @@ import {
     aiTextFill,
     aiOutlineKeyframes
 } from './aiColor';
-
 import { chipLabel, chipRoot, chipSizeSmall, chipVariants, tagGeometry } from './chip';
 import {
     accordionExpandIcon,
@@ -55,7 +54,7 @@ const timePickerIcons = { defaultProps: { slots: { openPickerIcon: pickerTimeIco
 // dependency of this package. A slot renamed on the MUI X side is not caught here; the tree tests of the component
 // library, which render the trees, catch it.
 interface TreeViewThemeEntry {
-    defaultProps: { slots: { expandIcon: ElementType; collapseIcon: ElementType; }; };
+    defaultProps: { slots: { expandIcon: ElementType; collapseIcon: ElementType } };
 }
 
 // The tree views take the chevrons at tree level, where MUI X looks after the item's own slots, so an
@@ -65,6 +64,36 @@ const TREE_VIEW_ICONS = {
     MuiSimpleTreeView: { defaultProps: { slots: { expandIcon: treeExpandIcon, collapseIcon: treeCollapseIcon } } },
     MuiRichTreeView: { defaultProps: { slots: { expandIcon: treeExpandIcon, collapseIcon: treeCollapseIcon } } }
 } satisfies Record<'MuiSimpleTreeView' | 'MuiRichTreeView', TreeViewThemeEntry>;
+
+/**
+ * The icon of a disabled picker field, in the colour of a disabled `Autocomplete` icon: opaque, dimmed by an opacity on
+ * the whole SVG. A translucent stroke would darken wherever the icon's paths cross or its dots overlap. A colour that is
+ * not a comma-separated `rgb()` or `hsl()` with an alpha from 0 to 1 (a name, a CSS variable, a percentage alpha) is used
+ * as it is.
+ */
+const disabledFieldIcon = (theme: Theme): Record<string, unknown> => {
+    const colour = theme.palette.action.disabled;
+
+    try {
+        const isHsl = colour.trim().startsWith('hsl');
+        const { type, values } = decomposeColor(isHsl ? hslToRgb(colour) : colour);
+        const opacity = values[3] ?? 1;
+        const valid = type.startsWith('rgb') && values.length >= 3 && values.every(value => Number.isFinite(value));
+
+        if (!valid || (!isHsl && colour.includes('%')) || opacity < 0 || opacity > 1) {
+            return { color: colour };
+        }
+
+        return {
+            // For a button whose content is not an SVG.
+            'color': colour,
+            // Set on the SVG itself: MUI X before 8.28.7 gives everything in a disabled field a colour of its own.
+            '& svg': { color: `rgb(${values[0]}, ${values[1]}, ${values[2]})`, opacity }
+        };
+    } catch {
+        return { color: colour };
+    }
+};
 
 export interface ComponentsFactoryOptions {
     pxTo: (px: number) => string;
@@ -227,7 +256,7 @@ function fieldIconButton(small: boolean, pxTo: (px: number) => string): object {
 // source order. `:nth-of-type` rather than `:nth-child`, which Emotion flags as unsafe for SSR.
 const AUTOCOMPLETE_MAX_END_ADORNMENT_BUTTONS = 4;
 
-function autocompleteEndAdornmentReserve(): Record<string, { paddingRight: number; }> {
+function autocompleteEndAdornmentReserve(): Record<string, { paddingRight: number }> {
     const roots = [
         { root: '.MuiOutlinedInput-root', offset: 9 },
         { root: '.MuiFilledInput-root', offset: 9 },
@@ -318,6 +347,25 @@ function switchColorHalo(color: string, action: Theme['palette']['action']): Rec
     };
 }
 
+// A Data Grid lays its scrollbars over the cells and leaves it to an opaque track to hide them, so on a
+// transparent track they need the grid's own background. It is as wide as the room the grid keeps for a
+// scrollbar, not as the element, which is never under 14px: with overlay scrollbars that room is 0.
+// A global rule, because a `MuiDataGrid` `styleOverrides.root` of the application replaces the theme's.
+function dataGridScrollbarBackground(): object {
+    const size = 'var(--DataGrid-scrollbarSize)';
+    const color = 'var(--DataGrid-t-color-background-base)';
+    const background = (area: string): object => ({
+        background: `linear-gradient(${color}, ${color}) right bottom / ${area} no-repeat border-box`
+    });
+
+    return {
+        '.MuiDataGrid-scrollbar--vertical': background(`${size} 100%`),
+        '.MuiDataGrid-scrollbar--horizontal': background(`100% ${size}`),
+        // The corner between the two scrollbars, which has no class name of its own.
+        '.MuiDataGrid-scrollbar--vertical + [aria-hidden="true"]': background(`${size} ${size}`)
+    };
+}
+
 // Anything resting on imagery cannot borrow contrast from the page, so it carries its own
 // opaque plate. Plate and glyph both follow the colour mode, which is what separates this from
 // a translucent tint. Geometry is not set here: the plate shape belongs to the component.
@@ -333,11 +381,12 @@ function nativeScrollbarColor(theme: Theme): object {
     return {
         ':where(html)': {
             scrollbarColor: `${thumb} transparent`
-        }
+        },
+        ...dataGridScrollbarBackground()
     };
 }
 
-function overlayPlate(theme: Theme, options?: { checkable?: boolean; }): object {
+function overlayPlate(theme: Theme, options?: { checkable?: boolean }): object {
     const overlay = theme.palette.components.overlay;
 
     // The role is not part of every variant, so the key is optional and the rules below have
@@ -407,7 +456,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             styleOverrides: {
                 // MUI X animates the year-view flip on its own icon only; a slot icon gets the class
                 // the flip keys on, so the transition goes on the class too.
-                switchViewButton: ({ theme }: { theme: Theme; }) => ({
+                switchViewButton: ({ theme }: { theme: Theme }) => ({
                     '& .MuiPickersCalendarHeader-switchViewIcon': {
                         willChange: 'transform',
                         transition: theme.transitions.create('transform')
@@ -420,6 +469,34 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                 slots: { leftArrowIcon: calendarLeftArrowIcon, rightArrowIcon: calendarRightArrowIcon }
             }
         },
+        MuiPickersLayout: {
+            styleOverrides: {
+                // MUI X keeps the first grid column for a toolbar or shortcuts and lets the action bar span it.
+                // Without either, an action bar wider than the content would stretch that empty column, so it
+                // starts where the content does. `:where` leaves an application's `sx` the stronger rule; `:has`
+                // rather than `:first-child`, which an SSR <style> can break.
+                root: {
+                    '&:where(:not(:has(> .MuiPickersLayout-toolbar, > .MuiPickersLayout-shortcuts))) > .MuiPickersLayout-actionBar': {
+                        gridColumn: '2 / 4'
+                    }
+                }
+            }
+        },
+        MuiMultiSectionDigitalClockSection: {
+            styleOverrides: {
+                // The columns share the popup width with the items centred. A classic scrollbar gets its
+                // own gutter, so it does not narrow the items when the column scrolls on hover.
+                root: ({ theme }: { theme: Theme }) => ({
+                    flexGrow: 1,
+                    width: 'auto',
+                    paddingInline: theme.getSpacing(0.5),
+                    scrollbarGutter: 'stable'
+                }),
+                item: {
+                    marginInline: 'auto'
+                }
+            }
+        },
         // Sort arrows and the column menu button; the column separator stays MUI's.
         MuiDataGrid: {
             defaultProps: {
@@ -427,7 +504,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             }
         },
         MuiCssBaseline: {
-            styleOverrides: (theme) => ({
+            styleOverrides: theme => ({
                 ...aiOutlineKeyframes,
                 // Standard properties only: `::-webkit-scrollbar-*` would make macOS overlay scrollbars
                 // classic. The colour on `:where(html)` inherits at zero specificity; the width goes on `*`
@@ -535,10 +612,10 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                 // floor of every variant: 8 + 24 + 8 = 40, 4 + 24 + 4 = 32.
                 // Wrapped chip rows are spaced by `rowGap` instead of the chips' own
                 // vertical margin, so every row keeps the same inset from the border.
-                root: ({ ownerState, theme }: { ownerState: { multiple?: boolean; }; theme: Theme; }) => {
+                root: ({ ownerState, theme }: { ownerState: { multiple?: boolean }; theme: Theme }) => {
                     const fieldRoots = ['.MuiOutlinedInput-root', '.MuiFilledInput-root', '.MuiInput-root'];
-                    const medium = fieldRoots.flatMap((root) => [`& ${root}`, `& ${root}.MuiInputBase-hiddenLabel`]);
-                    const small = fieldRoots.flatMap((root) => [
+                    const medium = fieldRoots.flatMap(root => [`& ${root}`, `& ${root}.MuiInputBase-hiddenLabel`]);
+                    const small = fieldRoots.flatMap(root => [
                         `& ${root}.MuiInputBase-sizeSmall`,
                         `& ${root}.MuiInputBase-hiddenLabel.MuiInputBase-sizeSmall`
                     ]);
@@ -586,15 +663,20 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             }
         },
         MuiTooltip: {
+            defaultProps: {
+                enterDelay: TOOLTIP_ENTER_DELAY,
+                enterNextDelay: TOOLTIP_ENTER_DELAY,
+                enterTouchDelay: TOOLTIP_ENTER_TOUCH_DELAY
+            },
             styleOverrides: {
-                tooltip: ({ theme }: { theme: Theme; }) => ({
+                tooltip: ({ theme }: { theme: Theme }) => ({
                     fontSize: pxTo(12),
                     fontStyle: 'normal',
                     fontWeight: '400',
                     lineHeight: pxTo(16),
                     backgroundColor: theme.palette.components.tooltip.fill
                 }),
-                arrow: ({ theme }: { theme: Theme; }) => ({
+                arrow: ({ theme }: { theme: Theme }) => ({
                     color: theme.palette.components.tooltip.fill
                 })
             }
@@ -613,7 +695,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiAccordion: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     'backgroundColor': 'transparent',
                     'minHeight': theme.getSpacing(4),
                     'margin': 0,
@@ -628,7 +710,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             variants: [
                 {
                     props: { variant: 'borderless' },
-                    style: ({ theme }: { theme: Theme; }) => ({
+                    style: ({ theme }: { theme: Theme }) => ({
                         'backgroundColor': theme.palette.background.paper,
                         // Card shadow: the generated ladder is indexed by elevation level.
                         'boxShadow': theme.shadows[4],
@@ -668,13 +750,13 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                 expandIcon: accordionExpandIcon
             },
             styleOverrides: {
-                expandIconWrapper: ({ theme }: { theme: Theme; }) => ({
+                expandIconWrapper: ({ theme }: { theme: Theme }) => ({
                     fontSize: theme.typography.pxToRem(ACCORDION_CHEVRON_PX)
                 }),
                 // v2 summary: 12px/16px padding, `action.active` expand icon and a
                 // colour-token disabled state. The card
                 // surface and the row divider live on the Accordion root above.
-                root: ({ theme }: { theme: Theme; }) => {
+                root: ({ theme }: { theme: Theme }) => {
                     const variantPadding = {
                         [NON_BORDERLESS_ACCORDION]: {
                             paddingTop: 0,
@@ -712,7 +794,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                         }
                     };
                 },
-                content: ({ theme }: { theme: Theme; }) => {
+                content: ({ theme }: { theme: Theme }) => {
                     const variantMargin = {
                         [NON_BORDERLESS_ACCORDION]: {
                             margin: theme.getSpacing(1, 0)
@@ -732,7 +814,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiAccordionDetails: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => {
+                root: ({ theme }: { theme: Theme }) => {
                     const variantPadding = {
                         [NON_BORDERLESS_ACCORDION]: {
                             paddingLeft: theme.getSpacing(2),
@@ -768,9 +850,9 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             }
         },
         MuiInputLabel: {
-            variants: (['outlined', 'filled', 'standard'] as const).map((variant) => ({
+            variants: (['outlined', 'filled', 'standard'] as const).map(variant => ({
                 props: { variant },
-                style: ({ theme }: { theme: Theme; }) => fieldLabel(theme, variant)
+                style: ({ theme }: { theme: Theme }) => fieldLabel(theme, variant)
             }))
         },
         MuiTextField: {
@@ -780,7 +862,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiFormHelperText: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     // The outlined MuiInputLabel uses spacing(1) = 8px horizontal padding;
                     '&.MuiFormHelperText-contained': {
                         marginLeft: theme.getSpacing(1),
@@ -820,7 +902,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         // IconButton sizing reaches all of them.
         MuiInputBase: {
             styleOverrides: {
-                root: ({ ownerState }: { ownerState: { size?: string; }; }) => fieldIconButton(ownerState.size === 'small', pxTo)
+                root: ({ ownerState }: { ownerState: { size?: string } }) => fieldIconButton(ownerState.size === 'small', pxTo)
             }
         },
         MuiOutlinedInput: {
@@ -834,7 +916,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                 // See `fieldBox` and `fieldInput` for the shared field box.
                 root: ({ theme, ownerState }: {
                     theme: Theme;
-                    ownerState: { size?: string; startAdornment?: unknown; endAdornment?: unknown; };
+                    ownerState: { size?: string; startAdornment?: unknown; endAdornment?: unknown };
                 }) => ({
                     'backgroundColor': theme.palette.components.input.filled.enabledFill,
                     'borderRadius': theme.getBorderRadius(2),
@@ -849,7 +931,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                         paddingRight: ownerState.endAdornment ? 14 : 0
                     }
                 }),
-                input: ({ theme }: { theme: Theme; }) => ({
+                input: ({ theme }: { theme: Theme }) => ({
                     ...fieldInput(theme, pxTo),
                     ...placeholderBesideLabel(),
                     'paddingRight': theme.getSpacing(1),
@@ -869,14 +951,14 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         // the field; the label now sits above, so that padding goes.
         MuiFilledInput: {
             styleOverrides: {
-                root: ({ theme, ownerState }: { theme: Theme; ownerState: { size?: string; }; }) => ({
+                root: ({ theme, ownerState }: { theme: Theme; ownerState: { size?: string } }) => ({
                     ...fieldBox(theme, pxTo, ownerState.size === 'small'),
                     '&.MuiInputBase-multiline': {
                         paddingTop: 0,
                         paddingBottom: 0
                     }
                 }),
-                input: ({ theme }: { theme: Theme; }) => ({
+                input: ({ theme }: { theme: Theme }) => ({
                     ...fieldInput(theme, pxTo),
                     ...placeholderBesideLabel()
                 })
@@ -900,7 +982,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         // over it; the label is in the flow above the field now, so that gap goes.
         MuiInput: {
             styleOverrides: {
-                root: ({ theme, ownerState }: { theme: Theme; ownerState: { size?: string; formControl?: unknown; }; }) => ({
+                root: ({ theme, ownerState }: { theme: Theme; ownerState: { size?: string; formControl?: unknown } }) => ({
                     ...(ownerState.formControl ? fieldBox(theme, pxTo, ownerState.size === 'small') : {}),
                     'label + &': {
                         marginTop: 0
@@ -910,28 +992,27 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                         paddingBottom: 0
                     }
                 }),
-                input: ({ theme, ownerState }: { theme: Theme; ownerState: { size?: string; formControl?: unknown; }; }) =>
+                input: ({ theme, ownerState }: { theme: Theme; ownerState: { size?: string; formControl?: unknown } }) =>
                     ownerState.formControl ? fieldInput(theme, pxTo) : {}
             }
         },
         MuiPickersInputBase: {
             styleOverrides: {
                 // The base of every picker field variant, as `MuiInputBase` is for inputs.
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     ...fieldIconButton(false, pxTo),
                     [PICKER_SMALL]: fieldIconButton(true, pxTo),
+                    // The colour alone dims a disabled field, as for inputs; an opacity on top would dim it twice.
                     '&.Mui-disabled': {
-                        color: theme.palette.text.disabled,
-                        opacity: theme.palette.action.disabledOpacity
-                    },
-                    '& .MuiIconButton-root.Mui-disabled': {
                         color: theme.palette.text.disabled
-                    }
+                    },
+                    // A button that stays enabled in a disabled field (an action menu) is dimmed with the field's icons.
+                    '& .MuiIconButton-root.Mui-disabled, &.Mui-disabled .MuiIconButton-root': disabledFieldIcon(theme)
                 }),
                 // No vertical padding, so the root's floor alone sets the field height (as
                 // `fieldInput` does for inputs); the section list sets its own `1.4375em`
                 // line height instead of inheriting the 24px one.
-                sectionsContainer: ({ ownerState }: { ownerState?: { isFieldDisabled?: boolean; }; }) => ({
+                sectionsContainer: ({ ownerState }: { ownerState?: { isFieldDisabled?: boolean } }) => ({
                     paddingTop: 0,
                     paddingBottom: 0,
                     lineHeight: pxTo(24),
@@ -955,7 +1036,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                 // root, vertical on `sectionsContainer` (the visible date sections).
                 // The `input` slot is a visually hidden a11y element, so styling it has
                 // no visual effect — the mirror has to target these two slots instead.
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     backgroundColor: theme.palette.components.input.filled.enabledFill,
                     borderRadius: theme.getBorderRadius(2),
                     padding: theme.getSpacing(0, 1, 0, 2),
@@ -971,7 +1052,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         // vertical padding is dropped there as well.
         MuiPickersFilledInput: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => pickerFieldBox(theme, pxTo),
+                root: ({ theme }: { theme: Theme }) => pickerFieldBox(theme, pxTo),
                 sectionsContainer: {
                     paddingTop: 0,
                     paddingBottom: 0
@@ -980,7 +1061,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiPickersInput: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     ...pickerFieldBox(theme, pxTo),
                     'label + &': {
                         marginTop: 0
@@ -995,7 +1076,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiIconButton: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }): object => {
+                root: ({ theme }: { theme: Theme }): object => {
                     return {
                         'borderRadius': theme.getBorderRadius(2),
                         '& .MuiTouchRipple-child': {
@@ -1042,12 +1123,12 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             variants: [
                 {
                     props: { color: 'overlay' as const },
-                    style: ({ theme }: { theme: Theme; }): object => overlayPlate(theme)
+                    style: ({ theme }: { theme: Theme }): object => overlayPlate(theme)
                 },
                 {
                     // The ring is a masked pseudo-element, so no border is added.
                     props: { color: 'ai' as const },
-                    style: ({ theme }: { theme: Theme; }) => ({
+                    style: ({ theme }: { theme: Theme }) => ({
                         ...aiGradientRing(theme, true),
                         'color': theme.palette.ai.main,
                         '&.Mui-disabled::before': { background: theme.palette.action.disabled, animation: 'none' }
@@ -1062,13 +1143,13 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                     // to `selectedForeground`, so the control reads as chosen without relying
                     // on the image behind it.
                     props: { color: 'overlay' as const },
-                    style: ({ theme }: { theme: Theme; }): object => overlayPlate(theme, { checkable: true })
+                    style: ({ theme }: { theme: Theme }): object => overlayPlate(theme, { checkable: true })
                 }
             ]
         },
         MuiButton: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     borderRadius: theme.getBorderRadius(2),
                     fontWeight: 600,
                     lineHeight: '24px',
@@ -1108,7 +1189,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             variants: [
                 {
                     props: { color: 'ai' as const, variant: 'outlined' as const },
-                    style: ({ theme }: { theme: Theme; }) => ({
+                    style: ({ theme }: { theme: Theme }) => ({
                         ...aiGradientRing(theme, true),
                         '& .MuiButton-startIcon, & .MuiButton-endIcon': { color: theme.palette.ai.main },
                         '&.Mui-disabled': {
@@ -1132,7 +1213,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
             // The Outlined / Filled / Tag surfaces, states and slot geometry live in `chip.ts`;
             // `color="ai"` keeps its own variant below and layers on top of them.
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => chipRoot(theme),
+                root: ({ theme }: { theme: Theme }) => chipRoot(theme),
                 sizeSmall: chipSizeSmall,
                 label: chipLabel(pxTo)
             },
@@ -1140,7 +1221,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                 ...chipVariants(),
                 {
                     props: { color: 'ai' as const },
-                    style: ({ theme }: { theme: Theme; }) => ({
+                    style: ({ theme }: { theme: Theme }) => ({
                         ...aiOutlinedSurface(theme),
                         '& .MuiChip-label': aiTextFill(theme),
                         '& .MuiChip-icon': { color: theme.palette.ai.main },
@@ -1153,7 +1234,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
                 // An AI flag is a tag like any other label: the AI surface in the tag's box.
                 {
                     props: { variant: 'tag' as const, color: 'ai' as const },
-                    style: ({ theme }: { theme: Theme; }) => tagGeometry(theme)
+                    style: ({ theme }: { theme: Theme }) => tagGeometry(theme)
                 }
             ]
         },
@@ -1166,14 +1247,14 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiAppBar: {
             styleOverrides: {
-                colorPrimary: ({ theme }: { theme: Theme; }) => ({
+                colorPrimary: ({ theme }: { theme: Theme }) => ({
                     backgroundColor: theme.palette.background.default
                 })
             }
         },
         MuiToggleButton: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }) => ({
+                root: ({ theme }: { theme: Theme }) => ({
                     width: theme.getSpacing(6),
                     height: theme.getSpacing(6),
                     borderRadius: theme.shape.borderRadius,
@@ -1185,7 +1266,7 @@ export function buildRingComponents({ pxTo }: ComponentsFactoryOptions): Compone
         },
         MuiSwitch: {
             styleOverrides: {
-                root: ({ theme }: { theme: Theme; }): Record<string, unknown> => {
+                root: ({ theme }: { theme: Theme }): Record<string, unknown> => {
                     const { palette, shadows } = theme;
                     const switchTokens = palette.components.switch;
                     // The slide fills are variant-specific and typed optional, so both fall back

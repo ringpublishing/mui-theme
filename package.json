@@ -40,7 +40,7 @@
     "scripts": {
         "build": "tsup",
         "lint": "npm run lint:js",
-        "lint:js": "eslint --ext .js,.jsx,.ts,.tsx src/ tests/ vitest.config.ts",
+        "lint:js": "eslint src/ tests/ vitest.config.ts",
         "lint:js:fix": "npm run lint:js -- --fix",
         "generate:version": "tsx scripts/generate-version.ts",
         "prebuild": "rimraf dist && npm run generate:version",
@@ -58,7 +58,7 @@
         "@mui/x-data-grid-pro": "^8.17.0",
         "@mui/x-date-pickers": "^8.17.0",
         "@mui/x-date-pickers-pro": "^8.17.0",
-        "@ringieraxelspringer/eslint-config": "^24.3.0",
+        "@ringieraxelspringer/eslint-config": "^26.1.0",
         "@ringieraxelspringer/tsconfig": "^8.3.0",
         "@testing-library/dom": "^10.0.0",
         "@testing-library/react": "^16.0.0",
@@ -101,12 +101,6 @@
         "@mui/x-date-pickers-pro": {
             "optional": true
         }
-    },
-    "eslintConfig": {
-        "extends": "@ringieraxelspringer/eslint-config",
-        "ignorePatterns": [
-            "src/version.generated.ts"
-        ]
     },
     "lint-staged": {
         "*.{js,jsx,ts,tsx}": "eslint --fix"

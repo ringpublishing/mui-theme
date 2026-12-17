@@ -72,10 +72,10 @@ export function getThemeFonts(theme: Theme): ThemeFonts | undefined {
         }
     };
 
-    WEIGHT_TOKENS.forEach((token) => add(typography[token]));
+    WEIGHT_TOKENS.forEach(token => add(typography[token]));
     Object.values(typography).forEach((variant) => {
         if (typeof variant === 'object' && variant !== null && 'fontWeight' in variant) {
-            add((variant as { fontWeight?: unknown; }).fontWeight);
+            add((variant as { fontWeight?: unknown }).fontWeight);
         }
     });
 
@@ -89,14 +89,14 @@ interface FontFaceSetLike {
 }
 
 const getFontFaceSet = (): FontFaceSetLike | undefined => {
-    const doc = (globalThis as { document?: { fonts?: FontFaceSetLike; }; }).document;
+    const doc = (globalThis as { document?: { fonts?: FontFaceSetLike } }).document;
 
     return doc?.fonts;
 };
 
 // The family is quoted: an unquoted name such as `Source Sans 3` is not a valid `font` value.
 const toDescriptors = ({ family, weights }: ThemeFonts): string[] =>
-    weights.map((weight) => `${weight} 1em "${family.replace(/["\\]/g, '\\$&')}"`);
+    weights.map(weight => `${weight} 1em "${family.replace(/["\\]/g, '\\$&')}"`);
 
 /**
  * Returns true when the fonts are usable without waiting: already loaded, not declared
@@ -110,7 +110,7 @@ export function areThemeFontsReady(themeFonts: ThemeFonts | undefined): boolean 
     }
 
     try {
-        return toDescriptors(themeFonts).every((descriptor) => fonts.check(descriptor, RING_FONT_SAMPLE_TEXT));
+        return toDescriptors(themeFonts).every(descriptor => fonts.check(descriptor, RING_FONT_SAMPLE_TEXT));
     } catch {
         return true;
     }
@@ -139,7 +139,7 @@ export function waitForThemeFonts(
         };
 
         // With a variable font all descriptors resolve to the same file, fetched once.
-        Promise.all(toDescriptors(themeFonts).map((descriptor) => fonts.load(descriptor, RING_FONT_SAMPLE_TEXT)))
+        Promise.all(toDescriptors(themeFonts).map(descriptor => fonts.load(descriptor, RING_FONT_SAMPLE_TEXT)))
             .then(done, done);
     });
 }

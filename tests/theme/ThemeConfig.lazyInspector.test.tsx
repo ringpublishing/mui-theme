@@ -14,18 +14,11 @@ import type { RingHandle } from '../../src/theme/handleContract';
 //
 // These tests guard the wire so we never silently regress to
 // always-on bridge activation in the consumer bundle.
-//
-// eslint-disable n/no-unsupported-features/node-builtins — this is a
-// jsdom-hosted test file (vitest browser-like env via @testing-library),
-// not Node runtime. `window.localStorage` is the browser API the
-// production code path also relies on (see theme.tsx INSPECTOR_ACTIVATION_FLAG
-// gate); flagging it here is a Node-builtin rule false positive.
-/* eslint-disable n/no-unsupported-features/node-builtins */
 
 const FLAG = '__ring_ui_inspector__';
 
 const clearHandle = (): void => {
-    delete (window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__;
+    delete (window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__;
 };
 
 beforeEach(() => {
@@ -52,7 +45,7 @@ describe('ThemeConfig — lazy InspectorBridge activation', () => {
             await Promise.resolve();
         });
 
-        expect((window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__).toBeUndefined();
+        expect((window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__).toBeUndefined();
     });
 
     it('publishes window.__RING_UI__ after dynamic import when the flag is "1"', async () => {
@@ -72,7 +65,7 @@ describe('ThemeConfig — lazy InspectorBridge activation', () => {
             await Promise.resolve();
         });
 
-        const handle = (window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__;
+        const handle = (window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__;
         expect(handle).toBeDefined();
         expect(handle!.getState().mode).toBe('light');
         expect(handle?.getState().variant).toBe('next');
@@ -92,6 +85,6 @@ describe('ThemeConfig — lazy InspectorBridge activation', () => {
             await Promise.resolve();
         });
 
-        expect((window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__).toBeUndefined();
+        expect((window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__).toBeUndefined();
     });
 });

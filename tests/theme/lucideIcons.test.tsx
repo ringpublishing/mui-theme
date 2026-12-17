@@ -46,11 +46,11 @@ const declaredUnder = (el: Element, ancestor: string, prop: string): string | un
     const { own, rules } = rulesFor(el);
 
     return rules
-        .filter((r) => r.media === null && r.selector.split(',').map((p) => p.trim()).includes(`${ancestor} .${own}`))
-        .flatMap((r) => r.body.split(';'))
-        .map((d) => d.trim())
-        .filter((d) => d.startsWith(`${prop}:`))
-        .map((d) => d.slice(prop.length + 1).trim())
+        .filter(r => r.media === null && r.selector.split(',').map(p => p.trim()).includes(`${ancestor} .${own}`))
+        .flatMap(r => r.body.split(';'))
+        .map(d => d.trim())
+        .filter(d => d.startsWith(`${prop}:`))
+        .map(d => d.slice(prop.length + 1).trim())
         .at(-1);
 };
 
@@ -163,10 +163,10 @@ describe('Autocomplete in next', () => {
     });
 });
 
-type SlotIcon = React.ComponentType<{ ownerState?: unknown; 'data-testid'?: string; sx?: object; }>;
+type SlotIcon = React.ComponentType<{ 'ownerState'?: unknown; 'data-testid'?: string; 'sx'?: object }>;
 
 const pickerSlots = (theme: Theme, key: string): Record<string, SlotIcon> =>
-    ((theme.components as Record<string, { defaultProps?: { slots?: Record<string, SlotIcon>; }; }>)[key]
+    ((theme.components as Record<string, { defaultProps?: { slots?: Record<string, SlotIcon> } }>)[key]
         ?.defaultProps?.slots ?? {});
 
 const renderSlot = (Icon: SlotIcon): Element => {
@@ -185,7 +185,7 @@ const expectSxApplied = (Icon: SlotIcon): void => {
     );
     const svg = container.querySelector('svg') as Element;
 
-    expect(svg.getAttributeNames().map((name) => name.toLowerCase()), Icon.displayName).not.toContain('sx');
+    expect(svg.getAttributeNames().map(name => name.toLowerCase()), Icon.displayName).not.toContain('sx');
     expect(styleFor(svg, '', 'color'), Icon.displayName).toBe('rgb(255, 0, 0)');
 };
 
@@ -219,7 +219,7 @@ describe('date and time pickers in next', () => {
     it('drops the ownerState MUI X hands a field icon, instead of writing it onto the svg', () => {
         const svg = renderSlot(pickerSlots(next, 'MuiDatePicker').openPickerIcon);
 
-        expect(svg.getAttributeNames().map((name) => name.toLowerCase())).not.toContain('ownerstate');
+        expect(svg.getAttributeNames().map(name => name.toLowerCase())).not.toContain('ownerstate');
     });
 
     it('draws the calendar header and month arrows with lucide chevrons', () => {
@@ -233,7 +233,7 @@ describe('date and time pickers in next', () => {
 
     it('applies the sx slotProps hand a field, calendar header or month arrow icon', () => {
         const icons = ['MuiDatePicker', 'MuiTimePicker', 'MuiPickersCalendarHeader', 'MuiPickersArrowSwitcher']
-            .flatMap((key) => Object.values(pickerSlots(next, key)));
+            .flatMap(key => Object.values(pickerSlots(next, key)));
 
         expect(icons).toHaveLength(7);
         icons.forEach(expectSxApplied);
@@ -264,7 +264,7 @@ describe('tree views in next', () => {
     it.each(['expandIcon', 'collapseIcon'])('drops the ownerState MUI X hands the %s, instead of writing it onto the svg', (slot) => {
         const svg = renderSlot(pickerSlots(next, 'MuiSimpleTreeView')[slot]);
 
-        expect(svg.getAttributeNames().map((name) => name.toLowerCase())).not.toContain('ownerstate');
+        expect(svg.getAttributeNames().map(name => name.toLowerCase())).not.toContain('ownerstate');
     });
 
     it('leaves the item key alone, so an icon passed to a tree view still wins', () => {
@@ -364,7 +364,7 @@ const renderGrid = (theme: Theme, props: Partial<React.ComponentProps<typeof Dat
 
 const headerIcons = (container: HTMLElement, field: string): string[] =>
     Array.from(container.querySelectorAll(`.MuiDataGrid-columnHeader[data-field="${field}"] svg`))
-        .map((svg) => svg.getAttribute('data-testid') ?? svg.getAttribute('class') ?? '');
+        .map(svg => svg.getAttribute('data-testid') ?? svg.getAttribute('class') ?? '');
 
 describe('Data Grid icons', () => {
     // The component library passes `ringDataGridOverrides` through `themeOverrides.components`.
@@ -376,9 +376,9 @@ describe('Data Grid icons', () => {
         // An unsorted column draws the arrow of its next sort direction through the sorted slots.
         const unsorted = headerIcons(container, 'age');
 
-        expect(sorted.some((c) => c.includes('lucide-arrow-down'))).toBe(true);
-        expect(sorted.some((c) => c.includes('lucide-ellipsis-vertical'))).toBe(true);
-        expect(unsorted.some((c) => c.includes('lucide-arrow-up'))).toBe(true);
+        expect(sorted.some(c => c.includes('lucide-arrow-down'))).toBe(true);
+        expect(sorted.some(c => c.includes('lucide-ellipsis-vertical'))).toBe(true);
+        expect(unsorted.some(c => c.includes('lucide-arrow-up'))).toBe(true);
 
         for (const icons of [sorted, unsorted]) {
             expect(icons).not.toContain('ArrowUpwardIcon');
@@ -423,7 +423,7 @@ describe('Data Grid icons', () => {
         const icons = headerIcons(renderGrid(theme), 'name');
 
         expect(icons).toContain('own-menu');
-        expect(icons.some((c) => c.includes('lucide-arrow-down'))).toBe(true);
+        expect(icons.some(c => c.includes('lucide-arrow-down'))).toBe(true);
     });
 
     it('keeps the column separator MUI draws', () => {

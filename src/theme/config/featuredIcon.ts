@@ -7,7 +7,7 @@
  */
 export interface FeaturedIconMetrics {
     /** Plate diameters of the fixed sizes, px. */
-    sizes: { small: number; medium: number; large: number; };
+    sizes: { small: number; medium: number; large: number };
     /** Smallest plate of `inherit`, px. */
     plateMin: number;
     /** Largest plate of `inherit`, px. */

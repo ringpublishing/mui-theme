@@ -19,6 +19,7 @@ import type {
     RingNavigationMenuStyles
 } from './navigationMenu';
 import type { RingSideRailClassKey, RingSideRailOwnerState, RingSideRailStyles } from './next/sideRail';
+import type { RingCommentsClassKey, RingCommentsOwnerState, RingCommentsStyles } from './next/comments2';
 import type { ChipTagColor, ChipTagPalette } from './palette.tag.types';
 
 /** Base styles of Ring's own components, slot by slot; their `styled` slots read them. */
@@ -27,6 +28,8 @@ interface RingComponentStyles {
     RingNavigationMenu: RingNavigationMenuStyles;
     /** `next` only. */
     RingSideRail?: RingSideRailStyles;
+    /** `next` only. */
+    RingComments?: RingCommentsStyles;
 }
 
 // Strict spacing factors from `next`, plus `0` shorthand.
@@ -85,7 +88,7 @@ declare module '@mui/material' {
         contrast: PaletteColor;
         common: CommonColors;
         ai: PaletteColor;
-        gradients: { ai: Gradient; };
+        gradients: { ai: Gradient };
         /** Tag colours: `<colour>Background` / `Border` / `Text` per tag colour. */
         tag?: ChipTagPalette;
         _native?: PaletteNative;
@@ -94,7 +97,7 @@ declare module '@mui/material' {
         components?: PaletteComponentsMapOptions;
         common?: Partial<CommonColors>;
         ai?: PaletteColorOptions;
-        gradients?: { ai?: Gradient; };
+        gradients?: { ai?: Gradient };
         tag?: Partial<ChipTagPalette>;
         _native?: PaletteNativeOptions;
     }
@@ -110,7 +113,7 @@ declare module '@mui/material' {
         gradientText: (gradient: 'ai') => object;
         /** Sizing rule of the featured icon (glyph on a circular plate). */
         featuredIcon: FeaturedIconMetrics;
-        /** Base styles of Ring's own components (`RingFileUploader`, `RingNavigationMenu`, `RingSideRail`), read by their slots. */
+        /** Base styles of Ring's own components (`RingFileUploader`, `RingNavigationMenu`, `RingSideRail`, `RingComments`), read by their slots. */
         ringComponents: RingComponentStyles;
     }
     interface ThemeOptions {
@@ -144,7 +147,7 @@ declare module '@mui/material/styles' {
         contrast: PaletteColor;
         common: CommonColors;
         ai: PaletteColor;
-        gradients: { ai: Gradient; };
+        gradients: { ai: Gradient };
         /** Tag colours: `<colour>Background` / `Border` / `Text` per tag colour. */
         tag?: ChipTagPalette;
         _native?: PaletteNative;
@@ -153,7 +156,7 @@ declare module '@mui/material/styles' {
         components?: PaletteComponentsMapOptions;
         common?: Partial<CommonColors>;
         ai?: PaletteColorOptions;
-        gradients?: { ai?: Gradient; };
+        gradients?: { ai?: Gradient };
         tag?: Partial<ChipTagPalette>;
         _native?: PaletteNativeOptions;
     }
@@ -167,7 +170,7 @@ declare module '@mui/material/styles' {
         gradientText: (gradient: 'ai') => object;
         /** Sizing rule of the featured icon (glyph on a circular plate). */
         featuredIcon: FeaturedIconMetrics;
-        /** Base styles of Ring's own components (`RingFileUploader`, `RingNavigationMenu`, `RingSideRail`), read by their slots. */
+        /** Base styles of Ring's own components (`RingFileUploader`, `RingNavigationMenu`, `RingSideRail`, `RingComments`), read by their slots. */
         ringComponents: RingComponentStyles;
     }
     interface ThemeOptions {
@@ -187,11 +190,13 @@ declare module '@mui/material/styles' {
         RingFileUploader: RingFileUploaderClassKey;
         RingNavigationMenu: RingNavigationMenuClassKey;
         RingSideRail: RingSideRailClassKey;
+        RingComments: RingCommentsClassKey;
     }
     interface ComponentsPropsList {
         RingFileUploader: RingFileUploaderOwnerState;
         RingNavigationMenu: RingNavigationMenuOwnerState;
         RingSideRail: RingSideRailOwnerState;
+        RingComments: RingCommentsOwnerState;
     }
     interface Components<Theme = unknown> {
         RingFileUploader?: {
@@ -202,6 +207,9 @@ declare module '@mui/material/styles' {
         };
         RingSideRail?: {
             styleOverrides?: ComponentsOverrides<Theme>['RingSideRail'];
+        };
+        RingComments?: {
+            styleOverrides?: ComponentsOverrides<Theme>['RingComments'];
         };
     }
 }
@@ -225,7 +233,7 @@ declare module '@mui/material/esm/styles' {
         contrast: PaletteColor;
         common: CommonColors;
         ai: PaletteColor;
-        gradients: { ai: Gradient; };
+        gradients: { ai: Gradient };
         /** Tag colours: `<colour>Background` / `Border` / `Text` per tag colour. */
         tag?: ChipTagPalette;
         _native?: PaletteNative;
@@ -234,7 +242,7 @@ declare module '@mui/material/esm/styles' {
         components?: PaletteComponentsMapOptions;
         common?: Partial<CommonColors>;
         ai?: PaletteColorOptions;
-        gradients?: { ai?: Gradient; };
+        gradients?: { ai?: Gradient };
         tag?: Partial<ChipTagPalette>;
         _native?: PaletteNativeOptions;
     }
@@ -248,7 +256,7 @@ declare module '@mui/material/esm/styles' {
         gradientText: (gradient: 'ai') => object;
         /** Sizing rule of the featured icon (glyph on a circular plate). */
         featuredIcon: FeaturedIconMetrics;
-        /** Base styles of Ring's own components (`RingFileUploader`, `RingNavigationMenu`, `RingSideRail`), read by their slots. */
+        /** Base styles of Ring's own components (`RingFileUploader`, `RingNavigationMenu`, `RingSideRail`, `RingComments`), read by their slots. */
         ringComponents: RingComponentStyles;
     }
     interface ThemeOptions {
@@ -268,11 +276,13 @@ declare module '@mui/material/esm/styles' {
         RingFileUploader: RingFileUploaderClassKey;
         RingNavigationMenu: RingNavigationMenuClassKey;
         RingSideRail: RingSideRailClassKey;
+        RingComments: RingCommentsClassKey;
     }
     interface ComponentsPropsList {
         RingFileUploader: RingFileUploaderOwnerState;
         RingNavigationMenu: RingNavigationMenuOwnerState;
         RingSideRail: RingSideRailOwnerState;
+        RingComments: RingCommentsOwnerState;
     }
     interface Components<Theme = unknown> {
         RingFileUploader?: {
@@ -283,6 +293,9 @@ declare module '@mui/material/esm/styles' {
         };
         RingSideRail?: {
             styleOverrides?: ComponentsOverrides<Theme>['RingSideRail'];
+        };
+        RingComments?: {
+            styleOverrides?: ComponentsOverrides<Theme>['RingComments'];
         };
     }
 }

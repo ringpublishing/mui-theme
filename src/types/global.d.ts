@@ -16,8 +16,7 @@ declare global {
     }
 
     // Minimal process declaration for NODE_ENV guards.
-    // eslint-disable-next-line no-var
-    var process: { env: { NODE_ENV?: string; }; } | undefined;
+    var process: { env: { NODE_ENV?: string } } | undefined;
 }
 
 export {};

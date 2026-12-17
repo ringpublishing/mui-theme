@@ -28,7 +28,7 @@ export const autocompletePopupIcon = <ChevronDown size={20} />;
 
 export const autocompleteClearIcon = <X size={20} />;
 
-type SlotIconProps = LucideProps & { ownerState?: unknown; sx?: SxProps<Theme>; };
+type SlotIconProps = LucideProps & { ownerState?: unknown; sx?: SxProps<Theme> };
 
 // MUI X types the field and calendar slot icons as `SvgIcon`, so `slotProps` may hand one `sx`, and a
 // field's icons also get its `ownerState`. Lucide would write both onto the `<svg>` as attributes;
@@ -63,7 +63,7 @@ export const alertIconMapping = {
 // `1em` of the summary's icon wrapper, which the theme sizes.
 export const accordionExpandIcon = <ChevronDown size="1em" />;
 
-type TreeIconProps = LucideProps & { ownerState?: unknown; };
+type TreeIconProps = LucideProps & { ownerState?: unknown };
 
 // MUI X before 8.14.1 also hands a tree item icon its `ownerState`, which lucide would write onto the `<svg>`.
 const withoutOwnerState = (props: TreeIconProps): LucideProps => {

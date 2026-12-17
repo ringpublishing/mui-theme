@@ -14,7 +14,7 @@ import {
 // Helpers ---------------------------------------------------------
 
 const clearHandle = (): void => {
-    delete (window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__;
+    delete (window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__;
 };
 
 const baseTheme = createTheme();
@@ -97,9 +97,9 @@ describe('InspectorBridge — handle contract', () => {
     it('getVariants() returns reference + next with isCurrent flag', () => {
         renderBridge({ effectiveVersion: 'next' });
         const variants = window.__RING_UI__!.getVariants();
-        expect(variants.map((v) => v.name).sort()).toEqual(['next', 'reference']);
-        expect(variants.find((v) => v.name === 'next')!.isCurrent).toBe(true);
-        expect(variants.find((v) => v.name === 'reference')!.isCurrent).toBe(false);
+        expect(variants.map(v => v.name).sort()).toEqual(['next', 'reference']);
+        expect(variants.find(v => v.name === 'next')!.isCurrent).toBe(true);
+        expect(variants.find(v => v.name === 'reference')!.isCurrent).toBe(false);
     });
 });
 
@@ -235,13 +235,13 @@ describe('InspectorBridge — ownership guard', () => {
     it('unmount does NOT clobber window.__RING_UI__ if another actor replaced it', () => {
         const { unmount } = renderBridge();
         const foreign = { sentinel: 'other-owner' } as unknown as RingHandle;
-        (window as unknown as { __RING_UI__: RingHandle; }).__RING_UI__ = foreign;
+        (window as unknown as { __RING_UI__: RingHandle }).__RING_UI__ = foreign;
 
         unmount();
 
         expect(window.__RING_UI__).toBe(foreign);
         // cleanup
-        delete (window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__;
+        delete (window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__;
     });
 });
 
@@ -419,7 +419,7 @@ describe('InspectorBridge — hasOverrides 3-state truth table', () => {
         renderBridge({ typographyMode: 'rem' });
         const h = window.__RING_UI__!;
         act(() => {
- h.setTypographyMode!('deprecated-px');
+            h.setTypographyMode!('deprecated-px');
         });
         expect(h.getState().hasOverrides).toBe(true);
     });
@@ -505,7 +505,7 @@ describe('InspectorBridge — typographyAlignment detection', () => {
         expect(h.getState().conflicts!.typographyAlignment.aligned).toBe(true);
 
         act(() => {
- h.setTypographyMode!('deprecated-px');
+            h.setTypographyMode!('deprecated-px');
         });
 
         const c = h.getState().conflicts!;
@@ -535,7 +535,6 @@ describe('InspectorBridge — lifecycle events', () => {
         const seen: RingHandleLifecycleEventDetail[] = [];
 
         const listener = (e: Event): void => {
-            // eslint-disable-next-line n/no-unsupported-features/node-builtins -- CustomEvent is browser API (jsdom).
             seen.push((e as CustomEvent<RingHandleLifecycleEventDetail>).detail);
         };
 
@@ -556,7 +555,6 @@ describe('InspectorBridge — lifecycle events', () => {
         const seen: RingHandleLifecycleEventDetail[] = [];
 
         const listener = (e: Event): void => {
-            // eslint-disable-next-line n/no-unsupported-features/node-builtins -- CustomEvent is browser API (jsdom).
             seen.push((e as CustomEvent<RingHandleLifecycleEventDetail>).detail);
         };
 
@@ -580,7 +578,6 @@ describe('InspectorBridge — lifecycle events', () => {
         const seen: RingHandle[] = [];
 
         const listener = (e: Event): void => {
-            // eslint-disable-next-line n/no-unsupported-features/node-builtins -- CustomEvent is browser API (jsdom).
             seen.push((e as CustomEvent<RingHandleLifecycleEventDetail>).detail.handle);
         };
 
@@ -604,11 +601,10 @@ describe('InspectorBridge — lifecycle events', () => {
     it('does not dispatch unpublished when another actor replaced the slot', () => {
         const { unmount } = renderBridge();
         const foreign = { sentinel: 'other-owner' } as unknown as RingHandle;
-        (window as unknown as { __RING_UI__: RingHandle; }).__RING_UI__ = foreign;
+        (window as unknown as { __RING_UI__: RingHandle }).__RING_UI__ = foreign;
         const seen: RingHandleLifecycleEventDetail[] = [];
 
         const listener = (e: Event): void => {
-            // eslint-disable-next-line n/no-unsupported-features/node-builtins -- CustomEvent is browser API (jsdom).
             seen.push((e as CustomEvent<RingHandleLifecycleEventDetail>).detail);
         };
 
@@ -618,7 +614,7 @@ describe('InspectorBridge — lifecycle events', () => {
             unmount();
             expect(seen).toHaveLength(0);
             expect(window.__RING_UI__).toBe(foreign);
-            delete (window as unknown as { __RING_UI__?: RingHandle; }).__RING_UI__;
+            delete (window as unknown as { __RING_UI__?: RingHandle }).__RING_UI__;
         } finally {
             window.removeEventListener(RING_HANDLE_UNPUBLISHED_EVENT, listener);
         }
